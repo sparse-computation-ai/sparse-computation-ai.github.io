@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#070806" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#f8f9fa" />
+    <meta name="color-scheme" content="light" />
     <meta
       name="description"
-      content="Sparse Computation AI is building selective, efficient intelligence. Currently in stealth."
+      content="Sparse Computation AI is exploring structured sparsity and selective computation for AI. Currently in stealth."
     />
     <meta name="robots" content="noindex, nofollow, noarchive" />
 
@@ -16,7 +16,7 @@
     <meta property="og:title" content="Sparse Computation AI" />
     <meta
       property="og:description"
-      content="We're building intelligence that knows what to ignore."
+      content="Structured sparsity. Selective compute. Intelligence in the nonzeros."
     />
     <meta
       property="og:image"
@@ -29,12 +29,11 @@
     <link rel="stylesheet" href="/styles.css" />
     <script src="/script.js" defer></script>
 
-    <title>Sparse Computation AI — Building quietly</title>
+    <title>Sparse Computation AI — Intelligence in the nonzeros</title>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <canvas id="sparse-field" aria-hidden="true"></canvas>
     <div class="grid" aria-hidden="true"></div>
     <div class="glow" aria-hidden="true"></div>
 
@@ -59,32 +58,62 @@
         <div class="hero-copy">
           <p class="eyebrow reveal" data-reveal>
             <span>SC—001</span>
-            <span>Building quietly</span>
+            <span>Sparse by design</span>
           </p>
 
           <h1 id="hero-title" class="reveal" data-reveal>
-            We’re building intelligence that knows what to
-            <em>ignore.</em>
+            Intelligence lives in the
+            <em>nonzeros.</em>
           </h1>
 
           <div class="hero-bottom reveal" data-reveal>
             <p class="intro">
-              Selective by design. Efficient by nature. Sparse Computation AI
-              is working quietly for now.
+              Sparse matrices reveal a simple truth: structure matters more
+              than density. We’re exploring AI built on selective
+              computation—activating useful work and leaving the rest at zero.
             </p>
 
             <a class="text-link" href="#premise">
-              <span>Read the premise</span>
+              <span>Read the sparse premise</span>
               <span class="arrow" aria-hidden="true">↓</span>
             </a>
           </div>
         </div>
 
-        <aside class="signal-readout" aria-label="Visual field status">
-          <span>Signal density</span>
-          <strong>04%</strong>
-          <span>Only what matters</span>
-        </aside>
+        <figure
+          class="matrix-stage reveal"
+          data-reveal
+          aria-label="Illustrative sparse matrix-vector multiplication"
+        >
+          <div class="matrix-stage-head" aria-hidden="true">
+            <span>A · x → y</span>
+            <span data-matrix-row>row 00 / 18</span>
+          </div>
+
+          <canvas id="matrix-field" aria-hidden="true"></canvas>
+
+          <figcaption class="matrix-caption">
+            <span class="matrix-caption-title">Illustrative matrix</span>
+            <dl>
+              <div>
+                <dt>Shape</dt>
+                <dd>A ∈ ℝ<sup>128×128</sup></dd>
+              </div>
+              <div>
+                <dt>Nonzeros</dt>
+                <dd>655 / 16,384</dd>
+              </div>
+              <div>
+                <dt>Density</dt>
+                <dd>4.00%</dd>
+              </div>
+              <div>
+                <dt>Format</dt>
+                <dd>CSR</dd>
+              </div>
+            </dl>
+          </figcaption>
+        </figure>
 
         <a class="scroll-cue" href="#premise" aria-label="Scroll to our premise">
           <span>Explore</span>
@@ -95,24 +124,38 @@
       <section id="premise" class="premise" aria-labelledby="premise-title">
         <div class="section-label reveal" data-reveal>
           <span>01</span>
-          <span>Our premise</span>
+          <span>The sparse premise</span>
         </div>
 
         <div class="premise-content">
           <h2 id="premise-title" class="reveal" data-reveal>
-            The next leap won’t come from computing
-            <span>everything.</span>
+            The next leap may come from computing only
+            <span>what matters.</span>
           </h2>
 
           <div class="premise-detail reveal" data-reveal>
+            <p
+              class="matrix-equation"
+              aria-label="The density of matrix A equals the number of nonzero entries divided by m times n"
+            >
+              <span>ρ(A)</span>
+              <span>=</span>
+              <span class="fraction">
+                <span>nnz(A)</span>
+                <span>m × n</span>
+              </span>
+            </p>
+
             <p>
-              It will come from knowing what matters. We’re exploring
-              intelligent systems that spend computation selectively—where it
-              creates the most value.
+              In a sparse matrix, a small number of nonzero entries carry the
+              structure. We’re investigating how that principle can shape AI:
+              structured sparsity, selective activation, and less data
+              movement—with the aim of reducing memory, bandwidth, and energy
+              spent on unnecessary work.
             </p>
 
             <a class="contact-link" href="mailto:hello@sparsecomputation.ai">
-              <span>Start a conversation</span>
+              <span>Compare notes</span>
               <span aria-hidden="true">↗</span>
             </a>
           </div>
@@ -122,7 +165,7 @@
 
     <footer class="site-footer">
       <span>© <span data-year>2026</span> Sparse Computation AI</span>
-      <span>Less compute. More intelligence.</span>
+      <span>Compute the signal. Skip the zeros.</span>
     </footer>
 
     <noscript>

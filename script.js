@@ -28,185 +28,307 @@
     revealNodes.forEach((node) => node.classList.add("is-visible"));
   }
 
-  const canvas = document.querySelector("#sparse-field");
+  const canvas = document.querySelector("#matrix-field");
   const context = canvas?.getContext("2d");
+  const rowLabel = document.querySelector("[data-matrix-row]");
+  const matrixPalette = [
+    [66, 133, 244],
+    [234, 67, 53],
+    [251, 188, 4],
+    [52, 168, 83],
+  ];
 
   if (!canvas || !context) return;
 
   let width = 0;
   let height = 0;
   let scale = 1;
-  let nodes = [];
-  let columnCount = 0;
+  let rows = 18;
+  let columns = 22;
+  let entries = new Map();
+  let activeRows = [];
+  let pointerRow = null;
+  let currentRow = -1;
   let animationFrame = 0;
   let lastFrame = 0;
-  let pointerLastSeen = 0;
-
-  const pointer = {
-    x: -1000,
-    y: -1000,
-  };
 
   const hash = (x, y) => {
     const value = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
     return value - Math.floor(value);
   };
 
-  const resize = () => {
-    scale = Math.min(window.devicePixelRatio || 1, 2);
-    width = window.innerWidth;
-    height = window.innerHeight;
+  const paletteColor = (row, column, alpha) => {
+    const index = Math.floor(hash(row + 151, column + 163) * 4);
+    const [red, green, blue] = matrixPalette[index];
+    return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
+  };
 
-    canvas.width = Math.round(width * scale);
-    canvas.height = Math.round(height * scale);
-    canvas.style.width = `${width}px`;
-    canvas.style.height = `${height}px`;
-    context.setTransform(scale, 0, 0, scale, 0, 0);
-
-    const spacing = width < 700 ? 54 : 72;
-    const columns = Math.ceil(width / spacing) + 2;
-    const rows = Math.ceil(height / spacing) + 2;
-    const offsetX = (width - (columns - 1) * spacing) / 2;
-    const offsetY = (height - (rows - 1) * spacing) / 2;
-
-    nodes = [];
-    columnCount = columns;
+  const buildMatrix = () => {
+    const candidates = [];
+    const entryCount = Math.max(1, Math.round(rows * columns * 0.04));
 
     for (let row = 0; row < rows; row += 1) {
       for (let column = 0; column < columns; column += 1) {
-        const random = hash(column, row);
-        const base =
-          random > 0.958 ? 0.5 + hash(row, column) * 0.35 : 0.045;
-
-        nodes.push({
-          column,
+        candidates.push({
           row,
-          x: offsetX + column * spacing,
-          y: offsetY + row * spacing,
-          base,
-          energy: reducedMotion ? base : 0,
-          phase: random * Math.PI * 2,
+          column,
+          score: hash(column + 7, row + 13),
         });
       }
     }
 
+    candidates.sort((a, b) => b.score - a.score);
+    entries = new Map();
+
+    candidates.slice(0, entryCount).forEach(({ row, column }) => {
+      const magnitude = 0.18 + hash(row + 31, column + 47) * 0.78;
+      const sign = hash(column + 71, row + 89) > 0.42 ? 1 : -1;
+      entries.set(`${row}:${column}`, sign * magnitude);
+    });
+
+    activeRows = [
+      ...new Set(
+        [...entries.keys()].map((key) => Number.parseInt(key.split(":")[0], 10)),
+      ),
+    ].sort((a, b) => a - b);
+  };
+
+  const getLayout = () => {
+    const outer = Math.max(18, width * 0.055);
+    const top = 28;
+    const bottom = height - 28;
+    const matrixLeft = outer + 10;
+    const matrixRight = width * 0.67;
+
+    return {
+      top,
+      bottom,
+      matrixLeft,
+      matrixRight,
+      inputX: width * 0.79,
+      outputX: width - outer - 4,
+      columnStep: (matrixRight - matrixLeft) / Math.max(1, columns - 1),
+      rowStep: (bottom - top) / Math.max(1, rows - 1),
+    };
+  };
+
+  const drawBracket = (x, top, bottom, direction, depth = 9) => {
+    context.beginPath();
+    context.moveTo(x + direction * depth, top);
+    context.lineTo(x, top);
+    context.lineTo(x, bottom);
+    context.lineTo(x + direction * depth, bottom);
+    context.stroke();
+  };
+
+  const draw = (time = 0) => {
+    context.clearRect(0, 0, width, height);
+
+    if (!activeRows.length) return;
+
+    const layout = getLayout();
+    const period = 2800;
+    const automaticIndex = Math.floor(time / period) % activeRows.length;
+    const selectedRow =
+      pointerRow ?? activeRows[reducedMotion ? 0 : automaticIndex];
+    const progress =
+      pointerRow !== null || reducedMotion ? 1 : (time % period) / period;
+
+    if (selectedRow !== currentRow) {
+      currentRow = selectedRow;
+      if (rowLabel) {
+        rowLabel.textContent = `row ${String(selectedRow + 1).padStart(2, "0")} / ${rows}`;
+      }
+    }
+
+    const selectedY = layout.top + selectedRow * layout.rowStep;
+    const rowFade = pointerRow !== null ? 0.075 : 0.045;
+
+    context.fillStyle = `rgba(66, 133, 244, ${rowFade})`;
+    context.fillRect(
+      layout.matrixLeft - 13,
+      selectedY - layout.rowStep * 0.42,
+      layout.outputX - layout.matrixLeft + 22,
+      layout.rowStep * 0.84,
+    );
+
+    context.strokeStyle = "rgba(32, 33, 36, 0.25)";
+    context.lineWidth = 1;
+    drawBracket(
+      layout.matrixLeft - 17,
+      layout.top - 15,
+      layout.bottom + 15,
+      1,
+    );
+    drawBracket(
+      layout.matrixRight + 17,
+      layout.top - 15,
+      layout.bottom + 15,
+      -1,
+    );
+    drawBracket(
+      layout.inputX - 11,
+      layout.top - 15,
+      layout.bottom + 15,
+      1,
+      6,
+    );
+    drawBracket(
+      layout.inputX + 11,
+      layout.top - 15,
+      layout.bottom + 15,
+      -1,
+      6,
+    );
+    drawBracket(
+      layout.outputX - 11,
+      layout.top - 15,
+      layout.bottom + 15,
+      1,
+      6,
+    );
+    drawBracket(
+      layout.outputX + 11,
+      layout.top - 15,
+      layout.bottom + 15,
+      -1,
+      6,
+    );
+
+    for (let row = 0; row < rows; row += 1) {
+      const y = layout.top + row * layout.rowStep;
+      const rowHasEntry = activeRows.includes(row);
+
+      for (let column = 0; column < columns; column += 1) {
+        const x = layout.matrixLeft + column * layout.columnStep;
+        const value = entries.get(`${row}:${column}`);
+
+        if (value === undefined) {
+          context.fillStyle = "rgba(32, 33, 36, 0.11)";
+          context.fillRect(x - 0.75, y - 0.75, 1.5, 1.5);
+          continue;
+        }
+
+        const reached =
+          row === selectedRow &&
+          column / Math.max(1, columns - 1) <= Math.min(1, progress * 1.22);
+        const size = reached ? 6.5 : 3.7;
+        const alpha = reached ? 0.96 : 0.48;
+
+        if (value > 0) {
+          context.fillStyle = paletteColor(row, column, alpha);
+          context.fillRect(x - size / 2, y - size / 2, size, size);
+        } else {
+          context.strokeStyle = paletteColor(row, column, alpha);
+          context.lineWidth = 1;
+          context.strokeRect(x - size / 2, y - size / 2, size, size);
+        }
+      }
+
+      const inputStrength = 0.25 + hash(row + 101, 3) * 0.55;
+      const inputSize = 2.4 + inputStrength * 2.4;
+      context.fillStyle =
+        row === selectedRow
+          ? "rgba(32, 33, 36, 0.88)"
+          : "rgba(32, 33, 36, 0.24)";
+      context.fillRect(
+        layout.inputX - inputSize / 2,
+        y - inputSize / 2,
+        inputSize,
+        inputSize,
+      );
+
+      const outputReached =
+        rowHasEntry &&
+        row === selectedRow &&
+        (pointerRow !== null || progress > 0.84);
+      const outputSize = outputReached ? 7 : 2.2;
+      context.fillStyle = outputReached
+        ? "rgba(52, 168, 83, 0.98)"
+        : "rgba(32, 33, 36, 0.14)";
+      context.fillRect(
+        layout.outputX - outputSize / 2,
+        y - outputSize / 2,
+        outputSize,
+        outputSize,
+      );
+    }
+
+    context.fillStyle = "rgba(95, 99, 104, 0.8)";
+    context.font =
+      '9px "SFMono-Regular", "Cascadia Code", "Roboto Mono", monospace';
+    context.textAlign = "center";
+    context.fillText(
+      "A",
+      (layout.matrixLeft + layout.matrixRight) / 2,
+      10,
+    );
+    context.fillText("x", layout.inputX, 10);
+    context.fillText("y", layout.outputX, 10);
+  };
+
+  const resize = () => {
+    const bounds = canvas.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return;
+
+    scale = Math.min(window.devicePixelRatio || 1, 2);
+    width = bounds.width;
+    height = bounds.height;
+    rows = width < 390 ? 14 : 18;
+    columns = width < 390 ? 18 : 22;
+
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
+    context.setTransform(scale, 0, 0, scale, 0, 0);
+    buildMatrix();
     draw(performance.now());
   };
 
-  const draw = (time) => {
-    context.clearRect(0, 0, width, height);
-
-    const pointerAge = time - pointerLastSeen;
-    const pointerActive = pointerAge < 1400;
-    const fade = pointerActive ? Math.max(0, 1 - pointerAge / 1400) : 0;
-    const influenceRadius = width < 700 ? 130 : 190;
-    const lineDistance = width < 700 ? 78 : 100;
-
-    nodes.forEach((node) => {
-      const dx = node.x - pointer.x;
-      const dy = node.y - pointer.y;
-      const distance = Math.hypot(dx, dy);
-      const proximity = pointerActive
-        ? Math.max(0, 1 - distance / influenceRadius) * fade
-        : 0;
-      const pulse = reducedMotion
-        ? 0
-        : Math.max(0, Math.sin(time * 0.00055 + node.phase)) * 0.08;
-      const targetEnergy = Math.max(node.base, proximity * 0.92 + pulse);
-
-      node.energy += (targetEnergy - node.energy) * (proximity > 0 ? 0.12 : 0.035);
-    });
-
-    nodes.forEach((node, index) => {
-      if (node.energy < 0.1) return;
-
-      const neighbors = [
-        nodes[index + 1],
-        nodes[index + columnCount],
-      ];
-
-      neighbors.forEach((neighbor) => {
-        if (!neighbor || neighbor.energy < 0.1) return;
-
-        const distance = Math.hypot(
-          node.x - neighbor.x,
-          node.y - neighbor.y,
-        );
-
-        if (distance > lineDistance) return;
-
-        const alpha = Math.min(node.energy, neighbor.energy) * 0.13;
-        context.beginPath();
-        context.moveTo(node.x, node.y);
-        context.lineTo(neighbor.x, neighbor.y);
-        context.strokeStyle = `rgba(184, 255, 61, ${alpha})`;
-        context.lineWidth = 0.7;
-        context.stroke();
-      });
-    });
-
-    nodes.forEach((node) => {
-      const radius = 0.65 + node.energy * 1.45;
-      const alpha = 0.14 + node.energy * 0.76;
-
-      context.beginPath();
-      context.arc(node.x, node.y, radius, 0, Math.PI * 2);
-      context.fillStyle =
-        node.energy > 0.45
-          ? `rgba(184, 255, 61, ${alpha})`
-          : `rgba(242, 245, 233, ${alpha * 0.55})`;
-      context.fill();
-    });
-
-  };
-
   const tick = (time) => {
-    if (time - lastFrame < 32) {
-      animationFrame = window.requestAnimationFrame(tick);
-      return;
+    if (time - lastFrame >= 32) {
+      lastFrame = time;
+      draw(time);
     }
 
-    lastFrame = time;
-    draw(time);
     animationFrame = window.requestAnimationFrame(tick);
   };
 
-  const movePointer = (x, y) => {
-    pointer.x = x;
-    pointer.y = y;
-    pointerLastSeen = performance.now();
+  const updatePointerRow = (event) => {
+    const bounds = canvas.getBoundingClientRect();
+    const layout = getLayout();
+    const localY = event.clientY - bounds.top;
+    const mappedRow = Math.round((localY - layout.top) / layout.rowStep);
+
+    pointerRow = Math.max(0, Math.min(rows - 1, mappedRow));
+    draw(performance.now());
   };
 
-  window.addEventListener(
-    "pointermove",
-    (event) => movePointer(event.clientX, event.clientY),
-    { passive: true },
-  );
-
-  window.addEventListener(
-    "touchmove",
-    (event) => {
-      const touch = event.touches[0];
-      if (touch) movePointer(touch.clientX, touch.clientY);
+  canvas.addEventListener("pointermove", updatePointerRow, { passive: true });
+  canvas.addEventListener("pointerdown", updatePointerRow, { passive: true });
+  canvas.addEventListener(
+    "pointerleave",
+    () => {
+      pointerRow = null;
+      draw(performance.now());
     },
     { passive: true },
   );
 
-  window.addEventListener("resize", resize, { passive: true });
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) {
-      window.cancelAnimationFrame(animationFrame);
-      return;
-    }
+  if ("ResizeObserver" in window) {
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(canvas);
+  } else {
+    window.addEventListener("resize", resize, { passive: true });
+  }
 
-    if (!reducedMotion) {
+  document.addEventListener("visibilitychange", () => {
+    window.cancelAnimationFrame(animationFrame);
+    if (!document.hidden && !reducedMotion) {
       animationFrame = window.requestAnimationFrame(tick);
     }
   });
 
   resize();
 
-  if (!reducedMotion) {
-    animationFrame = window.requestAnimationFrame(tick);
-  }
+  if (!reducedMotion) animationFrame = window.requestAnimationFrame(tick);
 })();
