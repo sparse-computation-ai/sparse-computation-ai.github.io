@@ -31,12 +31,147 @@
   const canvas = document.querySelector("#matrix-field");
   const context = canvas?.getContext("2d");
   const rowLabel = document.querySelector("[data-matrix-row]");
+  const theoremDemo = document.querySelector("[data-theorem-demo]");
+  const theoremToggle = document.querySelector("[data-theorem-toggle]");
   const matrixPalette = [
     [66, 133, 244],
     [234, 67, 53],
     [251, 188, 4],
     [52, 168, 83],
   ];
+
+  if (theoremDemo && theoremToggle) {
+    const initialMatches = ["1-2", "2-1", "4-3", "5-4", "6-5"];
+    const repairedMatches = ["1-2", "2-1", "3-3", "4-4", "5-5", "6-6"];
+    const matchColors = ["blue", "red", "yellow", "green", "blue", "red"];
+    const gridCells = theoremDemo.querySelectorAll("[data-cell]");
+    const graphEdges = theoremDemo.querySelectorAll("[data-edge]");
+    const graph = theoremDemo.querySelector("[data-matching-graph]");
+    const patternGrid = theoremDemo.querySelector("[data-pattern-grid]");
+    const demoMode = theoremDemo.querySelector("[data-demo-mode]");
+    const zeroCount = theoremDemo.querySelector("[data-zero-count]");
+    const structuralRank = theoremDemo.querySelector(
+      "[data-structural-rank]",
+    );
+    const matchStatus = theoremDemo.querySelector("[data-match-status]");
+    const matchNote = theoremDemo.querySelector("[data-match-note]");
+    const toggleLabel = theoremToggle.querySelector("[data-toggle-label]");
+    const toggleIcon = theoremToggle.querySelector("span:last-child");
+    let repaired = false;
+
+    const updateMatching = () => {
+      const matches = repaired ? repairedMatches : initialMatches;
+      const matchedRows = new Set(matches.map((edge) => edge.split("-")[0]));
+      const matchedColumns = new Set(
+        matches.map((edge) => edge.split("-")[1]),
+      );
+
+      theoremDemo.classList.toggle("is-repaired", repaired);
+      theoremToggle.setAttribute("aria-pressed", String(repaired));
+
+      gridCells.forEach((cell) => {
+        const key = cell.dataset.cell;
+        const matchIndex = matches.indexOf(key);
+        const isToggleCell = key === "3-3";
+
+        cell.classList.toggle("is-matched", matchIndex !== -1);
+
+        if (matchIndex === -1) {
+          cell.removeAttribute("data-match-color");
+        } else {
+          cell.dataset.matchColor = matchColors[matchIndex];
+        }
+
+        if (isToggleCell) {
+          cell.classList.toggle("is-zero", !repaired);
+          cell.classList.toggle("is-ghost", !repaired);
+          cell.classList.toggle("is-nonzero", repaired);
+        }
+      });
+
+      graphEdges.forEach((edge) => {
+        const key = edge.dataset.edge;
+        const matchIndex = matches.indexOf(key);
+
+        edge.classList.toggle("is-matched", matchIndex !== -1);
+        edge.classList.toggle("is-ghost", key === "3-3" && !repaired);
+
+        if (matchIndex === -1) {
+          edge.removeAttribute("data-match-color");
+        } else {
+          edge.dataset.matchColor = matchColors[matchIndex];
+        }
+      });
+
+      theoremDemo.querySelectorAll("[data-row-node]").forEach((node) => {
+        node.classList.toggle(
+          "is-unmatched",
+          !matchedRows.has(node.dataset.rowNode),
+        );
+      });
+
+      theoremDemo.querySelectorAll("[data-column-node]").forEach((node) => {
+        node.classList.toggle(
+          "is-unmatched",
+          !matchedColumns.has(node.dataset.columnNode),
+        );
+      });
+
+      if (demoMode) {
+        demoMode.textContent = repaired
+          ? "Perfect matching found"
+          : "Obstruction found";
+      }
+
+      if (zeroCount) {
+        zeroCount.textContent = repaired
+          ? "A₃₃ ≠ 0 → empty rectangle broken"
+          : "3 rows + 4 columns = 7 = n + 1";
+      }
+
+      if (structuralRank) structuralRank.textContent = repaired ? "6" : "5";
+      if (matchStatus) {
+        matchStatus.textContent = repaired ? "6 / 6 matched" : "5 / 6 matched";
+      }
+      if (matchNote) {
+        matchNote.textContent = repaired
+          ? "Everyone found a column"
+          : "A Hall bottleneck";
+      }
+
+      if (toggleLabel) {
+        toggleLabel.textContent = repaired
+          ? "Remove A₃₃ and restore the conspiracy"
+          : "Add the awkward introduction A₃₃";
+      }
+      if (toggleIcon) toggleIcon.textContent = repaired ? "×" : "＋";
+
+      if (graph) {
+        graph.setAttribute(
+          "aria-label",
+          repaired
+            ? "A bipartite graph of six rows and six columns with a perfect matching of all six pairs."
+            : "A bipartite graph of six rows and six columns. Five pairs are matched; row three and column six are unmatched.",
+        );
+      }
+
+      if (patternGrid) {
+        patternGrid.setAttribute(
+          "aria-label",
+          repaired
+            ? "A six by six sparsity pattern. The entry at row three, column three is now nonzero, breaking the empty rectangle."
+            : "A six by six sparsity pattern. An empty three by four rectangle occupies the first three rows and last four columns.",
+        );
+      }
+    };
+
+    theoremToggle.addEventListener("click", () => {
+      repaired = !repaired;
+      updateMatching();
+    });
+
+    updateMatching();
+  }
 
   if (!canvas || !context) return;
 
