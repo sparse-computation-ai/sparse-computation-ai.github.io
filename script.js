@@ -6,7 +6,8 @@
   ).matches;
 
   document.querySelectorAll("[data-year]").forEach((node) => {
-    node.textContent = String(new Date().getFullYear());
+    const floorYear = Number.parseInt(node.textContent, 10) || 0;
+    node.textContent = String(Math.max(floorYear, new Date().getFullYear()));
   });
 
   const revealNodes = document.querySelectorAll("[data-reveal]");
