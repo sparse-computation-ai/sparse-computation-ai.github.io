@@ -351,4 +351,274 @@
       banner.querySelector("[data-consent-choice='granted']")?.focus();
     });
   });
+
+  /* ------------------------------------------------------------------------
+     1px Warm-Brass Scroll Progress Thread + Smooth Parallax + Manifesto Scrub
+     ------------------------------------------------------------------------ */
+  const progressBar = document.createElement("div");
+  progressBar.className = "scroll-progress";
+  progressBar.setAttribute("aria-hidden", "true");
+  document.body.prepend(progressBar);
+
+  const parallaxEls = Array.from(document.querySelectorAll("[data-parallax]"));
+  const manifestoNode = document.querySelector("[data-manifesto]");
+  let manifestoWords = [];
+
+  if (manifestoNode) {
+    const wrapTextNodes = (parent) => {
+      Array.from(parent.childNodes).forEach((child) => {
+        if (child.nodeType === Node.TEXT_NODE) {
+          const parts = child.textContent.split(/(\s+)/);
+          const frag = document.createDocumentFragment();
+          parts.forEach((part) => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) {
+              frag.appendChild(document.createTextNode(part));
+            } else {
+              const span = document.createElement("span");
+              span.className = "m-word";
+              span.textContent = part;
+              if (reducedMotion) span.style.opacity = "1";
+              manifestoWords.push(span);
+              frag.appendChild(span);
+            }
+          });
+          parent.replaceChild(frag, child);
+        } else if (child.nodeType === Node.ELEMENT_NODE) {
+          wrapTextNodes(child);
+        }
+      });
+    };
+    wrapTextNodes(manifestoNode);
+  }
+
+  let currentProgress = 0;
+  const parallaxState = parallaxEls.map((el) => ({
+    el,
+    factor: Number.parseFloat(el.dataset.parallax || "0.14"),
+    current: 0,
+  }));
+
+  let rafActive = false;
+  const stepVisuals = () => {
+    const doc = document.documentElement;
+    const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+    const targetProgress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+
+    if (reducedMotion) {
+      currentProgress = targetProgress;
+    } else {
+      currentProgress += (targetProgress - currentProgress) * 0.18;
+    }
+    progressBar.style.transform = `scaleX(${currentProgress.toFixed(4)})`;
+
+    let needsNextFrame =
+      !reducedMotion && Math.abs(targetProgress - currentProgress) > 0.0005;
+
+    if (!reducedMotion && parallaxState.length > 0) {
+      const vh = window.innerHeight;
+      parallaxState.forEach((item) => {
+        const host = item.el.parentElement;
+        if (!host) return;
+        const rect = host.getBoundingClientRect();
+        if (rect.bottom < -vh * 0.25 || rect.top > vh * 1.25) return;
+        const centerOffset = rect.top + rect.height * 0.5 - vh * 0.5;
+        const targetY = Math.max(
+          -72,
+          Math.min(72, -centerOffset * item.factor),
+        );
+        item.current += (targetY - item.current) * 0.14;
+        item.el.style.setProperty("--py", `${item.current.toFixed(2)}px`);
+        if (Math.abs(targetY - item.current) > 0.2) needsNextFrame = true;
+      });
+    }
+
+    if (!reducedMotion && manifestoNode && manifestoWords.length > 0) {
+      const rect = manifestoNode.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const start = vh * 0.86;
+      const end = vh * 0.22;
+      const ratio = Math.min(
+        1,
+        Math.max(0, (start - rect.top) / Math.max(1, start - end + rect.height * 0.35)),
+      );
+      const total = manifestoWords.length;
+      manifestoWords.forEach((word, idx) => {
+        const wordStart = idx / total;
+        const wordWindow = Math.min(1, Math.max(0, (ratio - wordStart * 0.88) / 0.16));
+        word.style.opacity = String((0.16 + 0.84 * wordWindow).toFixed(3));
+      });
+    }
+
+    if (needsNextFrame) {
+      window.requestAnimationFrame(stepVisuals);
+    } else {
+      rafActive = false;
+    }
+  };
+
+  const kickVisuals = () => {
+    if (!rafActive) {
+      rafActive = true;
+      window.requestAnimationFrame(stepVisuals);
+    }
+  };
+
+  window.addEventListener("scroll", kickVisuals, { passive: true });
+  window.addEventListener("resize", kickVisuals, { passive: true });
+  kickVisuals();
+
+  /* ------------------------------------------------------------------------
+     Cursor-Tracking Radial Sheen & Magnetic Pill CTAs (Fine Pointers Only)
+     ------------------------------------------------------------------------ */
+  const finePointer = window.matchMedia(
+    "(hover: hover) and (pointer: fine)",
+  ).matches;
+
+  if (finePointer && !reducedMotion) {
+    document
+      .querySelectorAll(".feature-card, .editorial-card, .signal-stage")
+      .forEach((card) => {
+        card.addEventListener("pointermove", (event) => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+          card.style.setProperty("--my", `${event.clientY - rect.top}px`);
+        });
+      });
+
+    document
+      .querySelectorAll(".btn-pill.btn-slate, .btn-pill.btn-sand")
+      .forEach((btn) => {
+        if (btn.closest(".consent-banner") || btn.closest(".mobile-drawer")) {
+          return;
+        }
+        btn.addEventListener("pointermove", (event) => {
+          const rect = btn.getBoundingClientRect();
+          const dx = (event.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
+          const dy = (event.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
+          btn.style.transform = `translate3d(${(dx * 5).toFixed(1)}px, ${(dy * 3.5).toFixed(1)}px, 0)`;
+        });
+        btn.addEventListener("pointerleave", () => {
+          btn.style.transform = "";
+        });
+      });
+  }
+
+  /* ------------------------------------------------------------------------
+     Interactive "Sparse Signal" Architecture Stage
+     ------------------------------------------------------------------------ */
+  const signalStage = document.querySelector("[data-signal-stage]");
+  if (signalStage) {
+    const configs = {
+      "ai-native": {
+        density: "Signal focus: 21% active · 79% operational noise skipped",
+        inputs: [1, 2, 4, 6],
+        nonzeros: ["0-1", "1-0", "2-2", "3-3", "4-1"],
+        brass: ["1-2", "3-1"],
+        outcomes: [1, 2],
+        paths: ["p-in1", "p-in2", "p-in4", "p-in6", "p-out1", "p-out2"],
+        caption:
+          "Target the highest-leverage decision and document workflows first—connecting source systems to governed AI pipelines with explicit human escalation.",
+        chips: [
+          "Agentic workflow routing",
+          "Automated eval gates",
+          "Human-in-the-loop",
+        ],
+      },
+      "data-ai": {
+        density: "Signal focus: 25% active · 75% redundant pipelines skipped",
+        inputs: [1, 2, 3, 6],
+        nonzeros: ["0-0", "1-1", "2-1", "2-3", "4-2", "5-0"],
+        brass: ["1-3", "3-2"],
+        outcomes: [2, 3],
+        paths: ["p-in1", "p-in2", "p-in3", "p-in6", "p-out2", "p-out3"],
+        caption:
+          "Unify fragmented databases and unstructured knowledge into a single permission-aware semantic layer that powers analytics and production AI reliably.",
+        chips: [
+          "Unified lakehouse",
+          "Governed semantic layer",
+          "Private VPC residency",
+        ],
+      },
+      digital: {
+        density: "Signal focus: 21% active · 79% legacy friction bypassed",
+        inputs: [1, 3, 4, 5],
+        nonzeros: ["0-2", "1-1", "3-0", "4-2", "5-3"],
+        brass: ["2-0", "4-3"],
+        outcomes: [1, 3],
+        paths: ["p-in1", "p-in3", "p-in4", "p-in5", "p-out1", "p-out3"],
+        caption:
+          "Decouple brittle legacy systems incrementally through clean API boundaries and modern cloud platforms—shipping in weeks while transferring ownership.",
+        chips: [
+          "Incremental API decoupling",
+          "Cloud-native core",
+          "Zero vendor lock-in",
+        ],
+      },
+    };
+
+    const tabs = signalStage.querySelectorAll("[data-signal-tab]");
+    const densityEl = signalStage.querySelector("[data-signal-density]");
+    const captionEl = signalStage.querySelector("[data-signal-caption]");
+    const chipsEl = signalStage.querySelector("[data-signal-chips]");
+    const pillarRows = document.querySelectorAll("[data-signal-pillar]");
+
+    const setSignalMode = (mode) => {
+      const cfg = configs[mode];
+      if (!cfg) return;
+
+      tabs.forEach((tab) => {
+        const active = tab.dataset.signalTab === mode;
+        tab.setAttribute("aria-selected", String(active));
+      });
+
+      pillarRows.forEach((row) => {
+        row.classList.toggle(
+          "is-signal-active",
+          row.dataset.signalPillar === mode,
+        );
+      });
+
+      signalStage.querySelectorAll("[data-sig-input]").forEach((node) => {
+        const id = Number.parseInt(node.dataset.sigInput, 10);
+        node.classList.toggle("is-active", cfg.inputs.includes(id));
+      });
+
+      signalStage.querySelectorAll("[data-sig-cell]").forEach((cell) => {
+        const key = cell.dataset.sigCell;
+        cell.classList.toggle("is-nonzero", cfg.nonzeros.includes(key));
+        cell.classList.toggle("is-brass", cfg.brass.includes(key));
+      });
+
+      signalStage.querySelectorAll("[data-sig-outcome]").forEach((node) => {
+        const id = Number.parseInt(node.dataset.sigOutcome, 10);
+        node.classList.toggle("is-active", cfg.outcomes.includes(id));
+      });
+
+      signalStage.querySelectorAll("[data-sig-path]").forEach((path) => {
+        path.classList.toggle("is-on", cfg.paths.includes(path.dataset.sigPath));
+      });
+
+      if (densityEl) densityEl.textContent = cfg.density;
+      if (captionEl) captionEl.textContent = cfg.caption;
+      if (chipsEl) {
+        chipsEl.innerHTML = cfg.chips.map((c) => `<li>${c}</li>`).join("");
+      }
+    };
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => setSignalMode(tab.dataset.signalTab));
+    });
+
+    pillarRows.forEach((row) => {
+      row.addEventListener("mouseenter", () => {
+        if (finePointer) setSignalMode(row.dataset.signalPillar);
+      });
+      row.addEventListener("focusin", () => {
+        setSignalMode(row.dataset.signalPillar);
+      });
+    });
+
+    setSignalMode("ai-native");
+  }
 })();
