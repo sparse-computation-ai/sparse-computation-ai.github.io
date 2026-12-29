@@ -29,17 +29,13 @@ python3 -m http.server 8000
 
 Open <http://localhost:8000>.
 
-## Connecting Live Form Delivery
+## Live Form Delivery (Web3Forms)
 
 Both the Executive Briefing modal (`index.html`) and Contact form
-(`contact.html`) work immediately in static mode via a graceful pre-filled
-`mailto:hello@sparsecomputation.ai` fallback.
-
-To enable automated POST submissions (e.g. Formspree, Web3Forms, or a Cloudflare
-Worker with Turnstile), set the `data-endpoint` attribute on:
-
-- `<form class="modal-form" data-briefing-form data-endpoint="https://...">` in `index.html`
-- `<form class="contact-form" data-contact-form data-endpoint="https://...">` in `contact.html`
+(`contact.html`) submit directly via JSON POST to
+`https://api.web3forms.com/submit` (delivering inquiries straight to
+`ivan@sparsecomputation.ai`), with a graceful `hello@sparsecomputation.ai`
+fallback if the network is unavailable.
 
 ## Publish with GitHub Pages
 

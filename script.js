@@ -155,7 +155,7 @@
   }
 
   if (briefingForm && briefingStatus) {
-    briefingForm.addEventListener("submit", (event) => {
+    briefingForm.addEventListener("submit", async (event) => {
       event.preventDefault();
       const formData = new FormData(briefingForm);
       const endpoint = briefingForm.dataset.endpoint?.trim();
@@ -169,23 +169,53 @@
       }
 
       if (endpoint) {
-        fetch(endpoint, {
-          method: "POST",
-          headers: { Accept: "application/json" },
-          body: formData,
-        })
-          .then((res) => {
-            briefingStatus.hidden = false;
-            briefingStatus.textContent = res.ok
-              ? "Thank you — you are subscribed to Executive Briefings."
-              : "Something went wrong. Please email hello@sparsecomputation.ai directly.";
-            if (res.ok) briefingForm.reset();
-          })
-          .catch(() => {
-            briefingStatus.hidden = false;
-            briefingStatus.textContent =
-              "Unable to reach the form endpoint right now. Please email hello@sparsecomputation.ai.";
+        const submitBtn = briefingForm.querySelector('button[type="submit"]');
+        const btnLabel = submitBtn?.querySelector("span");
+        const originalText = btnLabel?.textContent || "Subscribe";
+        if (submitBtn) submitBtn.disabled = true;
+        if (btnLabel) btnLabel.textContent = "Subscribing…";
+
+        try {
+          const payload = {
+            access_key: String(formData.get("access_key") || ""),
+            from_name:
+              String(formData.get("from_name") || "") ||
+              "Sparse Computation Website",
+            subject: "[Sparse Computation] Executive Briefing Subscription",
+            email,
+            message: `Executive Briefing subscription request from ${email}.`,
+          };
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json",
+            },
+            body: JSON.stringify(payload),
           });
+          const result = await res.json().catch(() => ({}));
+          briefingStatus.hidden = false;
+          if (res.ok && result.success !== false) {
+            briefingStatus.textContent =
+              "Thank you — you are subscribed to Executive Briefings.";
+            if (typeof window.gtag === "function") {
+              window.gtag("event", "briefing_signup", {
+                event_category: "engagement",
+              });
+            }
+            briefingForm.reset();
+          } else {
+            briefingStatus.textContent =
+              "Something went wrong. Please email hello@sparsecomputation.ai directly.";
+          }
+        } catch {
+          briefingStatus.hidden = false;
+          briefingStatus.textContent =
+            "Unable to reach the form service right now. Please email hello@sparsecomputation.ai directly.";
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+          if (btnLabel) btnLabel.textContent = originalText;
+        }
         return;
       }
 
@@ -209,13 +239,13 @@
   }
 
   /* ------------------------------------------------------------------------
-     Contact Page Form (Static-Friendly Endpoint + Graceful Mailto Fallback)
+     Contact Page Form (Web3Forms JSON Endpoint + Graceful Mailto Fallback)
      ------------------------------------------------------------------------ */
   const contactForm = document.querySelector("[data-contact-form]");
   const contactStatus = document.querySelector("[data-contact-status]");
 
   if (contactForm && contactStatus) {
-    contactForm.addEventListener("submit", (event) => {
+    contactForm.addEventListener("submit", async (event) => {
       event.preventDefault();
       const data = new FormData(contactForm);
       const endpoint = contactForm.dataset.endpoint?.trim();
@@ -235,27 +265,58 @@
       }
 
       if (endpoint) {
-        fetch(endpoint, {
-          method: "POST",
-          headers: { Accept: "application/json" },
-          body: data,
-        })
-          .then((res) => {
-            contactStatus.hidden = false;
-            if (res.ok) {
-              contactStatus.textContent =
-                "Thank you — your message has been received. A senior practitioner will respond within one business day.";
-              contactForm.reset();
-            } else {
-              contactStatus.textContent =
-                "We could not submit the form automatically. Please reach us directly at hello@sparsecomputation.ai.";
-            }
-          })
-          .catch(() => {
-            contactStatus.hidden = false;
-            contactStatus.textContent =
-              "Network error while sending. Please reach us directly at hello@sparsecomputation.ai.";
+        const submitBtn = contactForm.querySelector('button[type="submit"]');
+        const btnLabel = submitBtn?.querySelector("span");
+        const originalText = btnLabel?.textContent || "Send message";
+        if (submitBtn) submitBtn.disabled = true;
+        if (btnLabel) btnLabel.textContent = "Sending…";
+
+        try {
+          const payload = {
+            access_key: String(data.get("access_key") || ""),
+            from_name:
+              String(data.get("from_name") || "") ||
+              "Sparse Computation Website",
+            subject: `[Sparse Computation] ${focus || "Transformation Inquiry"} — ${org || name}`,
+            name,
+            email,
+            replyto: email,
+            organization: org || "—",
+            focus: focus || "General",
+            message,
+          };
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json",
+            },
+            body: JSON.stringify(payload),
           });
+          const result = await res.json().catch(() => ({}));
+          contactStatus.hidden = false;
+          if (res.ok && result.success !== false) {
+            contactStatus.textContent =
+              "Thank you — your message has been sent. A senior practitioner will respond within one business day.";
+            if (typeof window.gtag === "function") {
+              window.gtag("event", "contact_inquiry_sent", {
+                event_category: "conversion",
+                event_label: focus || "General",
+              });
+            }
+            contactForm.reset();
+          } else {
+            contactStatus.textContent =
+              "We could not submit the form automatically. Please reach us directly at hello@sparsecomputation.ai.";
+          }
+        } catch {
+          contactStatus.hidden = false;
+          contactStatus.textContent =
+            "Network error while sending. Please reach us directly at hello@sparsecomputation.ai.";
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+          if (btnLabel) btnLabel.textContent = originalText;
+        }
         return;
       }
 
