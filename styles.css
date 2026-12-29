@@ -1269,12 +1269,21 @@ select:focus-visible {
   padding: 0;
 }
 
-.footer-nav a {
+.footer-nav a,
+.footer-link-btn {
   color: rgba(246, 242, 233, 0.82);
   transition: color 0.25s var(--ease-out);
 }
 
-.footer-nav a:hover {
+.footer-link-btn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.footer-nav a:hover,
+.footer-link-btn:hover {
   color: #ffffff;
 }
 
@@ -1807,6 +1816,64 @@ dialog.briefing-modal::backdrop {
 @media (max-width: 600px) {
   .field-row {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   Consent Banner (Minimal Editorial Floating Pill — GDPR / Consent Mode v2)
+   ========================================================================== */
+
+.consent-banner {
+  position: fixed;
+  z-index: 120;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  width: min(23.5rem, calc(100vw - 2.5rem));
+  padding: 1.2rem 1.35rem;
+  border-radius: 20px;
+  background: rgba(15, 29, 38, 0.92);
+  border: 1px solid rgba(246, 242, 233, 0.18);
+  color: var(--sand);
+  box-shadow: 0 20px 50px rgba(6, 14, 20, 0.36);
+  backdrop-filter: blur(20px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+}
+
+.consent-banner[hidden] {
+  display: none;
+}
+
+.consent-text {
+  margin: 0 0 1rem;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--mist-soft);
+}
+
+.consent-text a {
+  color: var(--sand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.consent-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.55rem;
+}
+
+.consent-actions .btn-pill {
+  padding: 0.58rem 1.05rem;
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 560px) {
+  .consent-banner {
+    left: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+    width: auto;
   }
 }
 

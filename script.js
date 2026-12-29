@@ -199,6 +199,11 @@
 
       briefingStatus.hidden = false;
       briefingStatus.innerHTML = `Subscription noted for <strong>${email.replace(/[<>&"]/g, "")}</strong>. <a href="${mailtoHref}" style="text-decoration:underline;font-weight:500;">Confirm via email</a> or wire <code>data-endpoint</code> for automated capture.`;
+      if (typeof window.gtag === "function") {
+        window.gtag("event", "briefing_signup_intent", {
+          event_category: "engagement",
+        });
+      }
       briefingForm.reset();
     });
   }
@@ -264,6 +269,86 @@
 
       contactStatus.hidden = false;
       contactStatus.innerHTML = `Your inquiry is ready to send. <a href="${mailtoHref}" style="text-decoration:underline;font-weight:500;">Open in your email client</a> or email <strong>hello@sparsecomputation.ai</strong> directly.`;
+      if (typeof window.gtag === "function") {
+        window.gtag("event", "contact_inquiry_intent", {
+          event_category: "conversion",
+          event_label: focus || "General",
+        });
+      }
     });
   }
+
+  /* ------------------------------------------------------------------------
+     Google Consent Mode v2 — Minimal Editorial Cookie Banner
+     ------------------------------------------------------------------------ */
+  const CONSENT_KEY = "sc_analytics_consent";
+
+  const readConsent = () => {
+    try {
+      return window.localStorage.getItem(CONSENT_KEY);
+    } catch {
+      return null;
+    }
+  };
+
+  const applyConsent = (value) => {
+    try {
+      window.localStorage.setItem(CONSENT_KEY, value);
+    } catch {
+      /* ignore storage restrictions */
+    }
+    if (typeof window.gtag === "function") {
+      window.gtag("consent", "update", {
+        analytics_storage: value === "granted" ? "granted" : "denied",
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+      });
+    }
+  };
+
+  const mountConsentBanner = () => {
+    let banner = document.querySelector("[data-consent-banner]");
+    if (banner) return banner;
+
+    banner = document.createElement("aside");
+    banner.className = "consent-banner";
+    banner.setAttribute("role", "dialog");
+    banner.setAttribute("aria-label", "Cookie preferences");
+    banner.setAttribute("data-consent-banner", "");
+    banner.innerHTML = `
+      <p class="consent-text">
+        We use Google Analytics to understand aggregate site traffic. Analytics cookies stay off unless you accept.
+        <a href="/privacy.html">Privacy policy</a>
+      </p>
+      <div class="consent-actions">
+        <button class="btn-pill btn-ghost-light" type="button" data-consent-choice="denied">Decline</button>
+        <button class="btn-pill btn-sand" type="button" data-consent-choice="granted">Accept</button>
+      </div>
+    `;
+
+    banner.querySelectorAll("[data-consent-choice]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const choice = btn.getAttribute("data-consent-choice") || "denied";
+        applyConsent(choice);
+        banner.hidden = true;
+      });
+    });
+
+    document.body.appendChild(banner);
+    return banner;
+  };
+
+  const savedConsent = readConsent();
+  if (savedConsent !== "granted" && savedConsent !== "denied") {
+    mountConsentBanner();
+  }
+
+  document.querySelectorAll("[data-open-consent]").forEach((trigger) => {
+    trigger.addEventListener("click", () => {
+      const banner = mountConsentBanner();
+      banner.hidden = false;
+      banner.querySelector("[data-consent-choice='granted']")?.focus();
+    });
+  });
 })();

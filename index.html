@@ -10,6 +10,8 @@
     />
 
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sparse Computation" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:url" content="https://sparsecomputation.ai/" />
     <meta
       property="og:title"
@@ -24,6 +26,18 @@
       content="https://sparsecomputation.ai/assets/hero-editorial.jpg"
     />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Sparse Computation — AI-native outcomes, built for reality"
+    />
+    <meta
+      name="twitter:description"
+      content="Digital transformation, data foundations, and production AI systems engineered for measurable business performance."
+    />
+    <meta
+      name="twitter:image"
+      content="https://sparsecomputation.ai/assets/hero-editorial.jpg"
+    />
 
     <link rel="canonical" href="https://sparsecomputation.ai/" />
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
@@ -35,6 +49,85 @@
     />
     <link rel="stylesheet" href="/styles.css" />
     <script src="/script.js" defer></script>
+
+    <!-- Google Analytics 4 (Consent Mode v2) -->
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      (function () {
+        var consent = null;
+        try {
+          consent = localStorage.getItem("sc_analytics_consent");
+        } catch (e) {}
+        gtag("consent", "default", {
+          analytics_storage: consent === "granted" ? "granted" : "denied",
+          ad_storage: "denied",
+          ad_user_data: "denied",
+          ad_personalization: "denied",
+          wait_for_update: 500
+        });
+      })();
+      gtag("js", new Date());
+      gtag("config", "G-S7384015SX", { anonymize_ip: true });
+    </script>
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-S7384015SX"
+    ></script>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": ["Organization", "ProfessionalService"],
+            "@id": "https://sparsecomputation.ai/#organization",
+            "name": "Sparse Computation",
+            "legalName": "Sparse Computation Technologies d.o.o.",
+            "url": "https://sparsecomputation.ai/",
+            "logo": "https://sparsecomputation.ai/assets/favicon.svg",
+            "image": "https://sparsecomputation.ai/assets/hero-editorial.jpg",
+            "description": "AI-native outcomes, digital transformation, and modern data and AI transformation built for production reality.",
+            "email": "hello@sparsecomputation.ai",
+            "vatID": "HR71883660861",
+            "founder": {
+              "@type": "Person",
+              "name": "Ivan Filković",
+              "jobTitle": "Chief Executive Officer",
+              "sameAs": "https://www.linkedin.com/in/ivan-filkovic/"
+            },
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "Ulica Stipana Vilova 2",
+              "addressLocality": "Zagreb",
+              "postalCode": "10000",
+              "addressCountry": "HR"
+            },
+            "areaServed": ["EU", "Global"],
+            "knowsAbout": [
+              "AI-Native Outcomes",
+              "Data & AI Transformation",
+              "Digital Transformation",
+              "Enterprise AI Governance",
+              "Modern Data Platforms"
+            ],
+            "sameAs": ["https://www.linkedin.com/in/ivan-filkovic/"]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://sparsecomputation.ai/#website",
+            "url": "https://sparsecomputation.ai/",
+            "name": "Sparse Computation",
+            "publisher": {
+              "@id": "https://sparsecomputation.ai/#organization"
+            },
+            "inLanguage": "en"
+          }
+        ]
+      }
+    </script>
 
     <title>Sparse Computation — AI-native outcomes, built for reality</title>
   </head>
@@ -508,6 +601,16 @@
             <li><a href="/governance.html">Governance</a></li>
             <li><a href="/approach.html">Approach</a></li>
             <li><a href="/contact.html">Contact</a></li>
+            <li><a href="/privacy.html">Privacy</a></li>
+            <li>
+              <button
+                class="footer-link-btn"
+                type="button"
+                data-open-consent
+              >
+                Cookie settings
+              </button>
+            </li>
           </ul>
 
           <div class="footer-meta">

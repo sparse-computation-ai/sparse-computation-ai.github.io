@@ -13,6 +13,13 @@ An editorial, dependency-free multi-page website for
 - `governance.html` — Enterprise security, residency, evaluation, and ownership
 - `approach.html` — Operating principles & delivery philosophy
 - `contact.html` — Direct inquiry page with static-friendly form handling
+- `privacy.html` — GDPR privacy and cookie notice
+
+## SEO & Analytics
+
+- `robots.txt` and `sitemap.xml` are included at the site root.
+- Structured data (`application/ld+json` for `Organization` / `ProfessionalService`, `WebSite`, `Service`, and `BreadcrumbList`) and Open Graph / Twitter Card tags are included across all pages.
+- Google Analytics 4 (`G-S7384015SX`) is configured with **Google Consent Mode v2** (`analytics_storage: 'denied'` by default until accepted via the floating cookie banner, with a **Cookie settings** toggle in every footer).
 
 ## Preview locally
 
