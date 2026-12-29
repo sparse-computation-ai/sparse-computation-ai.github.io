@@ -3,17 +3,24 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' data: https://www.google-analytics.com https://*.google-analytics.com; font-src 'self'; connect-src 'self' https://api.web3forms.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com;"
+    />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="theme-color" content="#ffffff" />
     <meta
       name="description"
-      content="Privacy and cookie notice for Sparse Computation Technologies d.o.o. (sparsecomputation.ai)."
+      content="EU GDPR privacy, data processing, and cookie notice for Sparse Computation Technologies d.o.o. (sparsecomputation.ai)."
     />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sparse Computation" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:url" content="https://sparsecomputation.ai/privacy.html" />
     <meta property="og:title" content="Privacy Policy — Sparse Computation" />
     <meta
       property="og:description"
-      content="How Sparse Computation Technologies d.o.o. handles website analytics, inquiries, and personal data under GDPR."
+      content="How Sparse Computation Technologies d.o.o. handles website analytics, inquiries, and personal data under EU GDPR."
     />
     <meta
       property="og:image"
@@ -22,42 +29,8 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="canonical" href="https://sparsecomputation.ai/privacy.html" />
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
-    />
     <link rel="stylesheet" href="/styles.css" />
     <script src="/script.js" defer></script>
-
-    <!-- Google Analytics 4 (Consent Mode v2) -->
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-      (function () {
-        var consent = null;
-        try {
-          consent = localStorage.getItem("sc_analytics_consent");
-        } catch (e) {}
-        gtag("consent", "default", {
-          analytics_storage: consent === "granted" ? "granted" : "denied",
-          ad_storage: "denied",
-          ad_user_data: "denied",
-          ad_personalization: "denied",
-          wait_for_update: 500
-        });
-      })();
-      gtag("js", new Date());
-      gtag("config", "G-S7384015SX", { anonymize_ip: true });
-    </script>
-    <script
-      async
-      src="https://www.googletagmanager.com/gtag/js?id=G-S7384015SX"
-    ></script>
-
     <title>Privacy Policy — Sparse Computation</title>
   </head>
   <body>
@@ -158,12 +131,13 @@
     <main id="main">
       <section class="subpage-hero">
         <div class="wrap subpage-hero-inner">
-          <p class="eyebrow">Privacy &amp; Cookies</p>
+          <p class="eyebrow">Privacy &amp; EU GDPR Notice</p>
           <h1 class="display-title">Privacy Policy</h1>
           <p class="lead">
-            How Sparse Computation Technologies d.o.o. handles website
-            analytics, direct inquiries, and your rights under the EU General
-            Data Protection Regulation (GDPR).
+            How Sparse Computation Technologies d.o.o. minimizes data
+            collection, protects visitor privacy under the EU General Data
+            Protection Regulation (GDPR) and ePrivacy rules, and handles direct
+            business inquiries.
           </p>
         </div>
       </section>
@@ -176,13 +150,12 @@
             <p>
               Ulica Stipana Vilova 2, 10000 Zagreb, Croatia<br />
               VAT ID HR71883660861 · MBS 081519178<br />
-              <a
-                href="mailto:hello@sparsecomputation.ai"
-                style="text-decoration: underline"
+              Director: Ivan Filković<br />
+              <a class="inline-link" href="mailto:hello@sparsecomputation.ai"
                 >hello@sparsecomputation.ai</a
               >
             </p>
-            <p style="margin-top: 1.5rem">
+            <p class="mt-md">
               <button
                 class="btn-pill btn-ghost-dark"
                 type="button"
@@ -195,47 +168,87 @@
 
           <div class="stack-items">
             <article class="stack-item">
-              <h3>1. Analytics &amp; Cookies (Google Analytics 4)</h3>
+              <h3>1. Privacy-First Defaults &amp; Self-Hosted Fonts</h3>
               <p>
-                We use Google Analytics 4 with Google Consent Mode v2 to
-                understand aggregate site traffic and page performance.
-                Analytics storage cookies remain disabled by default until you
-                explicitly accept them via the cookie banner. You can change or
-                withdraw consent at any time using "Cookie preferences" in the
-                footer.
+                All web fonts (<code>Inter</code> and <code>Newsreader</code>)
+                and media assets are self-hosted directly on
+                <code>sparsecomputation.ai</code>. Visiting this website sends
+                zero third-party font requests and sets zero analytics or
+                marketing cookies unless you explicitly opt in.
               </p>
             </article>
             <article class="stack-item">
-              <h3>2. Direct Inquiries &amp; Briefings</h3>
+              <h3>2. Analytics &amp; Strict Prior Opt-In (Google Analytics 4)</h3>
               <p>
-                When you contact us by email at
-                <code>hello@sparsecomputation.ai</code> or submit an inquiry via
-                our contact page, we process the contact details and message you
-                provide solely to respond to your inquiry and discuss potential
-                engagements (Art. 6(1)(b) and Art. 6(1)(f) GDPR).
+                We only load Google Analytics 4 (provided by Google Ireland
+                Limited) <em>after</em> you explicitly click <strong>Accept</strong>
+                in our cookie notice (Art. 6(1)(a) GDPR). Before consent—or if
+                you click <strong>Decline</strong>—no Google Analytics script is
+                loaded and no network request is made to Google. Advertising
+                storage and ad personalization remain permanently disabled. You
+                can withdraw consent and clear analytics cookies at any time via
+                <strong>Cookie settings</strong> in the footer.
               </p>
             </article>
             <article class="stack-item">
-              <h3>3. Retention &amp; Third Parties</h3>
+              <h3>3. Contact Inquiries &amp; Executive Briefings</h3>
               <p>
-                We do not sell personal data. Static website files are hosted on
-                GitHub Pages; business email is processed via Google Workspace.
-                We retain inquiry correspondence only as long as needed to
-                address your request or comply with statutory obligations.
+                When you submit our contact form, subscribe to briefings, or
+                email <code>hello@sparsecomputation.ai</code>, we process the
+                name, work email, organization, and message you provide solely
+                to respond to your inquiry, prepare potential engagements, or
+                send requested dispatches (Art. 6(1)(b) pre-contractual steps,
+                Art. 6(1)(a) consent for briefings, and Art. 6(1)(f) legitimate
+                business correspondence).
               </p>
             </article>
             <article class="stack-item">
-              <h3>4. Your Rights Under GDPR</h3>
+              <h3>4. Processors &amp; International Data Transfers</h3>
               <p>
-                You have the right to request access, rectification, erasure,
-                restriction of processing, data portability, or objection, and
-                to withdraw consent at any time. To exercise any right, email
-                <a
-                  href="mailto:hello@sparsecomputation.ai"
-                  style="text-decoration: underline"
+                We do not sell personal data. We rely on carefully selected
+                infrastructure providers acting under data processing terms and,
+                where transfers outside the EEA occur, EU Standard Contractual
+                Clauses (SCCs) and/or the EU–US Data Privacy Framework:
+                <strong>GitHub Pages</strong> (static web hosting and standard
+                server access logs), <strong>Web3Forms</strong> (encrypted relay
+                of web form submissions without long-term storage on our free
+                tier), <strong>Google Workspace</strong> (business email), and
+                <strong>Google Analytics</strong> (strictly upon opt-in).
+              </p>
+            </article>
+            <article class="stack-item">
+              <h3>5. Data Retention</h3>
+              <p>
+                We keep inquiry correspondence only for as long as necessary to
+                handle your request, conduct an active client engagement, or
+                meet Croatian statutory accounting and legal obligations.
+                Briefing subscription emails are deleted promptly upon
+                unsubscribing. Your cookie preference is stored locally in your
+                browser (<code>localStorage</code>) until you clear site data or
+                change it.
+              </p>
+            </article>
+            <article class="stack-item">
+              <h3>6. Your Rights Under GDPR &amp; Supervisory Authority</h3>
+              <p>
+                Under Articles 15–22 GDPR, you have the right to request access,
+                rectification, erasure, restriction of processing, data
+                portability, to object to processing based on legitimate
+                interest, and to withdraw consent at any time without affecting
+                prior lawful processing. Contact
+                <a class="inline-link" href="mailto:hello@sparsecomputation.ai"
                   >hello@sparsecomputation.ai</a
-                >. You may also lodge a complaint with the Croatian Personal
-                Data Protection Agency (AZOP).
+                >
+                to exercise any right. You also have the right to lodge a
+                complaint with the Croatian Personal Data Protection Agency
+                (<strong>AZOP</strong>, Selska cesta 136, 10000 Zagreb,
+                <a
+                  class="inline-link"
+                  href="https://azop.hr"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >azop.hr</a
+                >) or your local EU supervisory authority.
               </p>
             </article>
           </div>
@@ -287,7 +300,7 @@
               class="footer-social"
               href="https://www.linkedin.com/in/ivan-filkovic/"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               aria-label="LinkedIn"
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">

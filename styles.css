@@ -1,3 +1,5 @@
+@import url("/assets/fonts/fonts.css");
+
 @view-transition {
   navigation: auto;
 }
@@ -224,6 +226,64 @@ select:focus-visible {
 [data-reveal].is-visible {
   opacity: 1;
   transform: translateY(0);
+}
+
+.delay-1 {
+  --reveal-delay: 80ms;
+}
+
+.delay-2 {
+  --reveal-delay: 120ms;
+}
+
+.delay-3 {
+  --reveal-delay: 160ms;
+}
+
+.inline-link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 500;
+}
+
+.mt-md {
+  margin-top: 1.5rem;
+}
+
+.form-gdpr-note {
+  margin: 0.25rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--ink-faint);
+}
+
+.form-gdpr-note a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.not-found-main {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  text-align: center;
+  background: var(--paper);
+}
+
+.not-found-inner {
+  max-width: 34rem;
+}
+
+.not-found-title {
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  line-height: 1.06;
+}
+
+.not-found-copy {
+  margin: 1.25rem 0 2rem;
+  color: var(--ink-muted);
 }
 
 /* ==========================================================================
@@ -829,7 +889,22 @@ select:focus-visible {
   filter: blur(10px);
   transform: translateY(-28px);
   animation: titleBlurIn 0.9s var(--ease-out) forwards;
-  animation-delay: var(--wd, 0ms);
+}
+
+.hero-title .word:nth-of-type(1) {
+  animation-delay: 0ms;
+}
+.hero-title .word:nth-of-type(2) {
+  animation-delay: 130ms;
+}
+.hero-title .word:nth-of-type(3) {
+  animation-delay: 260ms;
+}
+.hero-title .word:nth-of-type(4) {
+  animation-delay: 390ms;
+}
+.hero-title .word:nth-of-type(5) {
+  animation-delay: 520ms;
 }
 
 @keyframes titleBlurIn {

@@ -3,38 +3,25 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self';"
+    />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="theme-color" content="#ffffff" />
     <meta name="robots" content="noindex" />
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400&display=swap"
-    />
     <link rel="stylesheet" href="/styles.css" />
     <title>Page Not Found — Sparse Computation</title>
   </head>
   <body>
-    <main
-      style="
-        min-height: 100svh;
-        display: grid;
-        place-items: center;
-        padding: 2rem;
-        text-align: center;
-        background: var(--paper);
-      "
-    >
-      <div style="max-width: 34rem">
+    <main class="not-found-main">
+      <div class="not-found-inner">
         <p class="eyebrow">404</p>
-        <h1
-          class="display-title"
-          style="font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.06"
-        >
+        <h1 class="display-title not-found-title">
           This page could not be found.
         </h1>
-        <p style="margin: 1.25rem 0 2rem; color: var(--ink-muted)">
+        <p class="not-found-copy">
           The page you are looking for may have moved or no longer exists.
         </p>
         <a class="btn-pill btn-slate" href="/">

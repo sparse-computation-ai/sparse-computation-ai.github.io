@@ -15,11 +15,13 @@ An editorial, dependency-free multi-page website for
 - `contact.html` — Direct inquiry page with static-friendly form handling
 - `privacy.html` — GDPR privacy and cookie notice
 
-## SEO & Analytics
+## SEO, Security & EU Privacy
 
-- `robots.txt` and `sitemap.xml` are included at the site root.
-- Structured data (`application/ld+json` for `Organization` / `ProfessionalService`, `WebSite`, `Service`, and `BreadcrumbList`) and Open Graph / Twitter Card tags are included across all pages.
-- Google Analytics 4 (`G-S7384015SX`) is configured with **Google Consent Mode v2** (`analytics_storage: 'denied'` by default until accepted via the floating cookie banner, with a **Cookie settings** toggle in every footer).
+- `robots.txt`, `sitemap.xml`, and RFC 9116 `.well-known/security.txt` are included at the site root.
+- Structured data (`application/ld+json`) and Open Graph / Twitter Card tags are included across all pages.
+- **Self-hosted fonts (`assets/fonts/`):** `Inter` and `Newsreader` (`latin` + `latin-ext`) are served locally with zero third-party font requests.
+- **Strict prior opt-in GA4 (`G-S7384015SX`):** Zero requests are made to Google Analytics unless the visitor explicitly clicks **Accept**; declining revokes consent and clears `_ga*` cookies.
+- **OWASP Hardening:** Strict `<meta http-equiv="Content-Security-Policy">` (no `'unsafe-inline'` in `script-src` or `style-src`), `Referrer-Policy: strict-origin-when-cross-origin`, zero `innerHTML` DOM sinks in `script.js`, and `rel="noopener noreferrer"` on external links.
 
 ## Preview locally
 

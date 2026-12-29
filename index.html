@@ -3,6 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' data: https://www.google-analytics.com https://*.google-analytics.com; font-src 'self'; connect-src 'self' https://api.web3forms.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com;"
+    />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="theme-color" content="#0d1922" />
     <meta
       name="description"
@@ -41,41 +46,8 @@
 
     <link rel="canonical" href="https://sparsecomputation.ai/" />
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
-    />
     <link rel="stylesheet" href="/styles.css" />
     <script src="/script.js" defer></script>
-
-    <!-- Google Analytics 4 (Consent Mode v2) -->
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-      (function () {
-        var consent = null;
-        try {
-          consent = localStorage.getItem("sc_analytics_consent");
-        } catch (e) {}
-        gtag("consent", "default", {
-          analytics_storage: consent === "granted" ? "granted" : "denied",
-          ad_storage: "denied",
-          ad_user_data: "denied",
-          ad_personalization: "denied",
-          wait_for_update: 500
-        });
-      })();
-      gtag("js", new Date());
-      gtag("config", "G-S7384015SX", { anonymize_ip: true });
-    </script>
-    <script
-      async
-      src="https://www.googletagmanager.com/gtag/js?id=G-S7384015SX"
-    ></script>
 
     <script type="application/ld+json">
       {
@@ -262,11 +234,11 @@
         <div class="hero-inner">
           <p class="eyebrow eyebrow-hero">Sparse Computation</p>
           <h1 id="hero-title" class="display-title hero-title">
-            <span class="word" style="--wd: 0ms">AI-native</span>
-            <span class="word" style="--wd: 130ms">outcomes,</span><br />
-            <span class="word" style="--wd: 260ms">built</span>
-            <span class="word" style="--wd: 390ms">for</span>
-            <span class="word" style="--wd: 520ms"><em>reality.</em></span>
+            <span class="word">AI-native</span>
+            <span class="word">outcomes,</span><br />
+            <span class="word">built</span>
+            <span class="word">for</span>
+            <span class="word"><em>reality.</em></span>
           </h1>
           <p class="hero-lead">
             We partner with executive teams to modernize core operations, unify
@@ -344,11 +316,7 @@
             </div>
           </a>
 
-          <div
-            class="briefing-lede"
-            data-reveal
-            style="--reveal-delay: 120ms"
-          >
+          <div class="briefing-lede delay-2" data-reveal>
             <p class="eyebrow eyebrow-light">Transformation Practice</p>
             <h2 id="practice-title" class="display-title">
               From fragmented data to AI-native operations.
@@ -627,10 +595,9 @@
             </article>
 
             <article
-              class="pillar-row"
+              class="pillar-row delay-1"
               data-signal-pillar="data-ai"
               data-reveal
-              style="--reveal-delay: 80ms"
             >
               <span class="pillar-num" aria-hidden="true">02</span>
               <h3 class="pillar-title">Data &amp; AI Transformation</h3>
@@ -659,10 +626,9 @@
             </article>
 
             <article
-              class="pillar-row"
+              class="pillar-row delay-3"
               data-signal-pillar="digital"
               data-reveal
-              style="--reveal-delay: 160ms"
             >
               <span class="pillar-num" aria-hidden="true">03</span>
               <h3 class="pillar-title">Digital Transformation</h3>
@@ -828,7 +794,7 @@
               class="footer-social"
               href="https://www.linkedin.com/in/ivan-filkovic/"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               aria-label="LinkedIn"
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
@@ -903,6 +869,8 @@
             class="modal-input"
             type="email"
             name="email"
+            autocomplete="email"
+            maxlength="160"
             placeholder="name@company.com"
             required
           />
@@ -920,8 +888,10 @@
               </svg>
             </span>
           </button>
-          <p class="modal-note">
-            Occasional dispatches. Unsubscribe anytime.
+          <p class="form-gdpr-note">
+            Processed by Sparse Computation Technologies d.o.o. via Web3Forms to
+            send occasional briefings. Unsubscribe anytime.
+            <a href="/privacy.html">Privacy policy</a>.
           </p>
           <div
             class="form-status"
@@ -943,16 +913,7 @@
     </dialog>
 
     <noscript>
-      <style>
-        [data-reveal],
-        .hero-title .word,
-        .hero-lead,
-        .hero-scroll {
-          opacity: 1 !important;
-          filter: none !important;
-          transform: none !important;
-        }
-      </style>
+      <link rel="stylesheet" href="/noscript.css" />
     </noscript>
   </body>
 </html>

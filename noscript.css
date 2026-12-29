@@ -1,0 +1,9 @@
+[data-reveal],
+.hero-title .word,
+.hero-lead,
+.hero-scroll,
+.manifesto-copy .m-word {
+  opacity: 1 !important;
+  filter: none !important;
+  transform: none !important;
+}

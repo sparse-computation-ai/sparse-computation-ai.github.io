@@ -129,6 +129,29 @@
   }
 
   /* ------------------------------------------------------------------------
+     Safe DOM Helper (Zero innerHTML Sinks — OWASP DOM XSS Hardening)
+     ------------------------------------------------------------------------ */
+  const renderMailtoStatus = (container, prefix, linkLabel, mailtoHref, suffixEmail) => {
+    container.replaceChildren();
+    container.appendChild(document.createTextNode(prefix));
+    if (typeof mailtoHref === "string" && mailtoHref.startsWith("mailto:")) {
+      const link = document.createElement("a");
+      link.href = mailtoHref;
+      link.className = "inline-link";
+      link.textContent = linkLabel;
+      container.appendChild(link);
+    }
+    if (suffixEmail) {
+      container.appendChild(document.createTextNode(" or email "));
+      const strong = document.createElement("strong");
+      strong.textContent = suffixEmail;
+      container.appendChild(strong);
+      container.appendChild(document.createTextNode(" directly."));
+    }
+    container.hidden = false;
+  };
+
+  /* ------------------------------------------------------------------------
      Executive Briefing Native <dialog> Modal
      ------------------------------------------------------------------------ */
   const briefingModal = document.querySelector("[data-briefing-modal]");
@@ -182,6 +205,7 @@
               String(formData.get("from_name") || "") ||
               "Sparse Computation Website",
             subject: "[Sparse Computation] Executive Briefing Subscription",
+            botcheck: "",
             email,
             message: `Executive Briefing subscription request from ${email}.`,
           };
@@ -227,8 +251,13 @@
       );
       const mailtoHref = `mailto:hello@sparsecomputation.ai?subject=${subject}&body=${body}`;
 
-      briefingStatus.hidden = false;
-      briefingStatus.innerHTML = `Subscription noted for <strong>${email.replace(/[<>&"]/g, "")}</strong>. <a href="${mailtoHref}" style="text-decoration:underline;font-weight:500;">Confirm via email</a> or wire <code>data-endpoint</code> for automated capture.`;
+      renderMailtoStatus(
+        briefingStatus,
+        `Subscription noted for ${email}. `,
+        "Confirm via email",
+        mailtoHref,
+        "hello@sparsecomputation.ai",
+      );
       if (typeof window.gtag === "function") {
         window.gtag("event", "briefing_signup_intent", {
           event_category: "engagement",
@@ -278,6 +307,7 @@
               String(data.get("from_name") || "") ||
               "Sparse Computation Website",
             subject: `[Sparse Computation] ${focus || "Transformation Inquiry"} — ${org || name}`,
+            botcheck: "",
             name,
             email,
             replyto: email,
@@ -328,8 +358,13 @@
       );
       const mailtoHref = `mailto:hello@sparsecomputation.ai?subject=${subject}&body=${body}`;
 
-      contactStatus.hidden = false;
-      contactStatus.innerHTML = `Your inquiry is ready to send. <a href="${mailtoHref}" style="text-decoration:underline;font-weight:500;">Open in your email client</a> or email <strong>hello@sparsecomputation.ai</strong> directly.`;
+      renderMailtoStatus(
+        contactStatus,
+        "Your inquiry is ready to send. ",
+        "Open in your email client",
+        mailtoHref,
+        "hello@sparsecomputation.ai",
+      );
       if (typeof window.gtag === "function") {
         window.gtag("event", "contact_inquiry_intent", {
           event_category: "conversion",
@@ -340,9 +375,11 @@
   }
 
   /* ------------------------------------------------------------------------
-     Google Consent Mode v2 — Minimal Editorial Cookie Banner
+     Strict EU/GDPR Prior Opt-In GA4 (Zero Requests to Google Before Accept)
      ------------------------------------------------------------------------ */
   const CONSENT_KEY = "sc_analytics_consent";
+  const GA_ID = "G-S7384015SX";
+  let gaBootstrapped = false;
 
   const readConsent = () => {
     try {
@@ -352,19 +389,82 @@
     }
   };
 
-  const applyConsent = (value) => {
-    try {
-      window.localStorage.setItem(CONSENT_KEY, value);
-    } catch {
-      /* ignore storage restrictions */
+  const expireAnalyticsCookies = () => {
+    const names = document.cookie
+      .split(";")
+      .map((part) => part.split("=")[0].trim())
+      .filter((name) => name === "_ga" || name.startsWith("_ga_") || name === "_gid");
+    const host = window.location.hostname;
+    const domains = [host, `.${host.replace(/^www\./, "")}`];
+    names.forEach((name) => {
+      document.cookie = `${name}=; Max-Age=0; path=/; SameSite=Lax; Secure`;
+      domains.forEach((domain) => {
+        document.cookie = `${name}=; Max-Age=0; path=/; domain=${domain}; SameSite=Lax; Secure`;
+      });
+    });
+  };
+
+  const enableAnalytics = () => {
+    window[`ga-disable-${GA_ID}`] = false;
+    window.dataLayer = window.dataLayer || [];
+    if (typeof window.gtag !== "function") {
+      window.gtag = function gtag() {
+        window.dataLayer.push(arguments);
+      };
     }
-    if (typeof window.gtag === "function") {
-      window.gtag("consent", "update", {
-        analytics_storage: value === "granted" ? "granted" : "denied",
+
+    if (!gaBootstrapped) {
+      gaBootstrapped = true;
+      window.gtag("consent", "default", {
+        analytics_storage: "granted",
         ad_storage: "denied",
         ad_user_data: "denied",
         ad_personalization: "denied",
       });
+      window.gtag("js", new Date());
+      window.gtag("config", GA_ID, {
+        anonymize_ip: true,
+        cookie_flags: "SameSite=Lax;Secure",
+      });
+
+      const script = document.createElement("script");
+      script.async = true;
+      script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
+      document.head.appendChild(script);
+    } else {
+      window.gtag("consent", "update", {
+        analytics_storage: "granted",
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+      });
+    }
+  };
+
+  const disableAnalytics = () => {
+    window[`ga-disable-${GA_ID}`] = true;
+    if (typeof window.gtag === "function") {
+      window.gtag("consent", "update", {
+        analytics_storage: "denied",
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+      });
+    }
+    expireAnalyticsCookies();
+  };
+
+  const applyConsent = (value) => {
+    const normalized = value === "granted" ? "granted" : "denied";
+    try {
+      window.localStorage.setItem(CONSENT_KEY, normalized);
+    } catch {
+      /* ignore storage restrictions */
+    }
+    if (normalized === "granted") {
+      enableAnalytics();
+    } else {
+      disableAnalytics();
     }
   };
 
@@ -377,18 +477,38 @@
     banner.setAttribute("role", "dialog");
     banner.setAttribute("aria-label", "Cookie preferences");
     banner.setAttribute("data-consent-banner", "");
-    banner.innerHTML = `
-      <p class="consent-text">
-        We use Google Analytics to understand aggregate site traffic. Analytics cookies stay off unless you accept.
-        <a href="/privacy.html">Privacy policy</a>
-      </p>
-      <div class="consent-actions">
-        <button class="btn-pill btn-ghost-light" type="button" data-consent-choice="denied">Decline</button>
-        <button class="btn-pill btn-sand" type="button" data-consent-choice="granted">Accept</button>
-      </div>
-    `;
 
-    banner.querySelectorAll("[data-consent-choice]").forEach((btn) => {
+    const text = document.createElement("p");
+    text.className = "consent-text";
+    text.appendChild(
+      document.createTextNode(
+        "We load Google Analytics only if you accept. Zero analytics cookies or Google requests run beforehand. ",
+      ),
+    );
+    const privacyLink = document.createElement("a");
+    privacyLink.href = "/privacy.html";
+    privacyLink.textContent = "Privacy policy";
+    text.appendChild(privacyLink);
+
+    const actions = document.createElement("div");
+    actions.className = "consent-actions";
+
+    const declineBtn = document.createElement("button");
+    declineBtn.className = "btn-pill btn-ghost-light";
+    declineBtn.type = "button";
+    declineBtn.setAttribute("data-consent-choice", "denied");
+    declineBtn.textContent = "Decline";
+
+    const acceptBtn = document.createElement("button");
+    acceptBtn.className = "btn-pill btn-sand";
+    acceptBtn.type = "button";
+    acceptBtn.setAttribute("data-consent-choice", "granted");
+    acceptBtn.textContent = "Accept";
+
+    actions.append(declineBtn, acceptBtn);
+    banner.append(text, actions);
+
+    [declineBtn, acceptBtn].forEach((btn) => {
       btn.addEventListener("click", () => {
         const choice = btn.getAttribute("data-consent-choice") || "denied";
         applyConsent(choice);
@@ -401,7 +521,9 @@
   };
 
   const savedConsent = readConsent();
-  if (savedConsent !== "granted" && savedConsent !== "denied") {
+  if (savedConsent === "granted") {
+    enableAnalytics();
+  } else if (savedConsent !== "denied") {
     mountConsentBanner();
   }
 
@@ -663,7 +785,13 @@
       if (densityEl) densityEl.textContent = cfg.density;
       if (captionEl) captionEl.textContent = cfg.caption;
       if (chipsEl) {
-        chipsEl.innerHTML = cfg.chips.map((c) => `<li>${c}</li>`).join("");
+        chipsEl.replaceChildren(
+          ...cfg.chips.map((label) => {
+            const li = document.createElement("li");
+            li.textContent = label;
+            return li;
+          }),
+        );
       }
     };
 
