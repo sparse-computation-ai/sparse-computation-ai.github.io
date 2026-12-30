@@ -50,7 +50,6 @@ This folder is the root of `sparse-computation-ai/sparse-computation-ai.github.i
 ## Before Launch
 
 - Confirm `hello@sparsecomputation.ai` receives mail (or update email links).
-- Update the LinkedIn link in the page footers once the Sparse Computation LinkedIn Company Page is created (currently linked to `https://www.linkedin.com/in/ivan-filkovic/`).
 - Optional: self-host `Newsreader` and `Inter` WOFF2 font files under `/assets/fonts/`
   if you want zero third-party font requests.
 - Optional: re-add `<meta name="robots" content="noindex, nofollow" />` if the
