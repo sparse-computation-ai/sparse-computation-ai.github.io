@@ -1893,23 +1893,43 @@ select:focus-visible {
 }
 
 /* ==========================================================================
-   Native Editorial Modal (<dialog>) for Executive Briefing Subscription
+   Editorial Modal (<dialog>) for Executive Briefing Subscription
+   (Opened via .show() + backdrop so hCaptcha overlays stay above the dialog)
    ========================================================================== */
 
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: rgba(10, 20, 28, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+body.briefing-modal-open {
+  overflow: hidden;
+}
+
 dialog.briefing-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 310;
   width: min(500px, 92vw);
-  margin: auto;
+  max-height: calc(100svh - 2rem);
+  overflow-y: auto;
+  margin: 0;
   padding: 0;
   border: 1px solid rgba(20, 38, 50, 0.14);
   border-radius: var(--radius-modal);
   background: linear-gradient(160deg, #fffdf9, var(--sand) 62%, var(--sand-2));
   color: var(--ink);
   box-shadow: 0 28px 80px rgba(8, 16, 24, 0.36);
-}
-
-dialog.briefing-modal::backdrop {
-  background: rgba(10, 20, 28, 0.62);
-  backdrop-filter: blur(8px);
 }
 
 .modal-body {
@@ -2341,12 +2361,20 @@ dialog.briefing-modal::backdrop {
   box-shadow: 0 0 0 3px rgba(20, 38, 50, 0.1);
 }
 
+.form-captcha {
+  min-height: 78px;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
 .honeypot {
   position: absolute;
   left: -9999px;
   width: 1px;
   height: 1px;
   overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .contact-form-foot {

@@ -21,7 +21,7 @@ An editorial, dependency-free multi-page website for
 - Structured data (`application/ld+json`) and Open Graph / Twitter Card tags are included across all pages.
 - **Self-hosted fonts (`assets/fonts/`):** `Inter` and `Newsreader` (`latin` + `latin-ext`) are served locally with zero third-party font requests.
 - **Strict prior opt-in GA4 (`G-S7384015SX`):** Zero requests are made to Google Analytics unless the visitor explicitly clicks **Accept**; declining revokes consent and clears `_ga*` cookies.
-- **OWASP Hardening:** Strict `<meta http-equiv="Content-Security-Policy">` (no `'unsafe-inline'` in `script-src` or `style-src`), `Referrer-Policy: strict-origin-when-cross-origin`, zero `innerHTML` DOM sinks in `script.js`, and `rel="noopener noreferrer"` on external links.
+- **OWASP Hardening:** Strict `<meta http-equiv="Content-Security-Policy">` (no `'unsafe-inline'` in `script-src`, hCaptcha origins scoped strictly to pages with forms), `Referrer-Policy: strict-origin-when-cross-origin`, zero `innerHTML` DOM sinks in `script.js`, and `rel="noopener noreferrer"` on external links.
 
 ## Preview locally
 
@@ -31,13 +31,17 @@ python3 -m http.server 8000
 
 Open <http://localhost:8000>.
 
-## Live Form Delivery (Web3Forms)
+## Live Form Delivery & Bot Protection (Web3Forms + hCaptcha)
 
 Both the Executive Briefing modal (`index.html`) and Contact form
 (`contact.html`) submit directly via JSON POST to
 `https://api.web3forms.com/submit` (delivering inquiries straight to
-`ivan@sparsecomputation.ai`), with a graceful `hello@sparsecomputation.ai`
-fallback if the network is unavailable.
+`ivan@sparsecomputation.ai`), protected by Web3Forms' server-side `botcheck`
+honeypot and lazy-loaded **hCaptcha** (free-tier Web3Forms sitekey, loaded
+explicitly only on `contact.html` or when the briefing modal is opened), with
+a graceful `hello@sparsecomputation.ai` fallback if the network is unavailable.
+Enable **hCaptcha** in the Web3Forms dashboard (`app.web3forms.com`) to enforce
+server-side verification on all submissions.
 
 ## Publish with GitHub Pages
 

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' data: https://www.google-analytics.com https://*.google-analytics.com; font-src 'self'; connect-src 'self' https://api.web3forms.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com;"
+      content="default-src 'self'; script-src 'self' https://www.googletagmanager.com https://hcaptcha.com https://*.hcaptcha.com; style-src 'self' 'unsafe-inline' https://hcaptcha.com https://*.hcaptcha.com; img-src 'self' data: https://www.google-analytics.com https://*.google-analytics.com; font-src 'self'; frame-src 'self' https://hcaptcha.com https://*.hcaptcha.com; connect-src 'self' https://api.web3forms.com https://hcaptcha.com https://*.hcaptcha.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com;"
     />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="theme-color" content="#ffffff" />
@@ -284,6 +284,12 @@
                 ></textarea>
               </div>
 
+              <div
+                class="form-captcha"
+                data-hcaptcha-widget
+                data-sitekey="50b2fe65-b00b-4b9e-ad62-3ba471098be2"
+              ></div>
+
               <div class="contact-form-foot">
                 <button class="btn-pill btn-slate" type="submit">
                   <span>Send message</span>
@@ -320,8 +326,8 @@
               ></div>
               <input
                 class="honeypot"
-                type="text"
-                name="website"
+                type="checkbox"
+                name="botcheck"
                 aria-hidden="true"
                 tabindex="-1"
                 autocomplete="off"

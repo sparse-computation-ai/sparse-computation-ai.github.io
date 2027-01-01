@@ -152,28 +152,213 @@
   };
 
   /* ------------------------------------------------------------------------
-     Executive Briefing Native <dialog> Modal
+     Lazy Explicit hCaptcha Manager (Web3Forms Free-Tier Spam Protection)
+     ------------------------------------------------------------------------ */
+  const HCAPTCHA_API_URL =
+    "https://js.hcaptcha.com/1/api.js?recaptchacompat=off&render=explicit&onload=__scHCaptchaReady";
+  let hcaptchaPromise = null;
+
+  const loadHCaptcha = () => {
+    if (window.hcaptcha && typeof window.hcaptcha.render === "function") {
+      return Promise.resolve(window.hcaptcha);
+    }
+    if (hcaptchaPromise) return hcaptchaPromise;
+
+    hcaptchaPromise = new Promise((resolve, reject) => {
+      let settled = false;
+      const finish = (ok, value) => {
+        if (settled) return;
+        settled = true;
+        if (ok) {
+          resolve(value);
+        } else {
+          hcaptchaPromise = null;
+          reject(value);
+        }
+      };
+
+      window.__scHCaptchaReady = () => {
+        if (window.hcaptcha && typeof window.hcaptcha.render === "function") {
+          finish(true, window.hcaptcha);
+        } else {
+          finish(false, new Error("hCaptcha unavailable"));
+        }
+      };
+
+      const script = document.createElement("script");
+      script.src = HCAPTCHA_API_URL;
+      script.async = true;
+      script.defer = true;
+      script.addEventListener("error", () => {
+        script.remove();
+        finish(false, new Error("Failed to load hCaptcha"));
+      });
+      document.head.appendChild(script);
+    });
+
+    return hcaptchaPromise;
+  };
+
+  const createCaptchaController = (container, onSolved) => {
+    if (!container) {
+      return {
+        ensureMounted: () => Promise.resolve(false),
+        getToken: () => "",
+        reset: () => {},
+        hasWidget: false,
+        hasFailed: () => false,
+      };
+    }
+
+    const sitekey = container.dataset.sitekey?.trim() || "";
+    let widgetId = null;
+    let mounting = null;
+    let failed = false;
+
+    const ensureMounted = () => {
+      if (!sitekey) return Promise.resolve(false);
+      if (widgetId !== null) return Promise.resolve(true);
+      if (mounting) return mounting;
+
+      failed = false;
+      mounting = loadHCaptcha()
+        .then((api) => {
+          if (widgetId !== null) return true;
+          const width = container.getBoundingClientRect().width;
+          const size = width > 0 && width < 304 ? "compact" : "normal";
+          widgetId = api.render(container, {
+            sitekey,
+            theme: "light",
+            size,
+            callback: () => {
+              failed = false;
+              if (typeof onSolved === "function") onSolved();
+            },
+            "error-callback": () => {
+              failed = true;
+            },
+          });
+          return true;
+        })
+        .catch(() => {
+          failed = true;
+          return false;
+        })
+        .finally(() => {
+          mounting = null;
+        });
+
+      return mounting;
+    };
+
+    const getToken = () => {
+      if (
+        widgetId !== null &&
+        window.hcaptcha &&
+        typeof window.hcaptcha.getResponse === "function"
+      ) {
+        return String(window.hcaptcha.getResponse(widgetId) || "").trim();
+      }
+      const textarea = container.querySelector(
+        'textarea[name="h-captcha-response"]',
+      );
+      return String(textarea?.value || "").trim();
+    };
+
+    const reset = () => {
+      if (
+        widgetId !== null &&
+        window.hcaptcha &&
+        typeof window.hcaptcha.reset === "function"
+      ) {
+        try {
+          window.hcaptcha.reset(widgetId);
+        } catch {
+          /* ignore reset errors */
+        }
+      }
+    };
+
+    return {
+      ensureMounted,
+      getToken,
+      reset,
+      hasWidget: Boolean(sitekey),
+      hasFailed: () => failed,
+    };
+  };
+
+  /* ------------------------------------------------------------------------
+     Executive Briefing Modal (<dialog> via .show() + Backdrop)
      ------------------------------------------------------------------------ */
   const briefingModal = document.querySelector("[data-briefing-modal]");
+  const briefingBackdrop = document.querySelector("[data-briefing-backdrop]");
   const modalOpeners = document.querySelectorAll("[data-open-briefing]");
   const modalClose = document.querySelector("[data-close-briefing]");
   const briefingForm = document.querySelector("[data-briefing-form]");
   const briefingStatus = document.querySelector("[data-briefing-status]");
+  const briefingCaptcha = createCaptchaController(
+    briefingForm?.querySelector("[data-hcaptcha-widget]"),
+    () => {
+      if (briefingStatus && briefingStatus.dataset.statusType === "captcha") {
+        briefingStatus.hidden = true;
+        delete briefingStatus.dataset.statusType;
+      }
+    },
+  );
 
-  if (briefingModal && typeof briefingModal.showModal === "function") {
+  let lastBriefingTrigger = null;
+
+  const setBriefingModal = (open) => {
+    if (!briefingModal) return;
+    if (open) {
+      if (briefingStatus) {
+        briefingStatus.hidden = true;
+        delete briefingStatus.dataset.statusType;
+      }
+      if (briefingBackdrop) briefingBackdrop.hidden = false;
+      if (typeof briefingModal.show === "function") {
+        if (!briefingModal.open) briefingModal.show();
+      } else {
+        briefingModal.setAttribute("open", "");
+      }
+      document.body.classList.add("briefing-modal-open");
+      briefingCaptcha.ensureMounted();
+      briefingForm?.querySelector('input[type="email"]')?.focus();
+    } else {
+      if (typeof briefingModal.close === "function") {
+        if (briefingModal.open) briefingModal.close();
+      } else {
+        briefingModal.removeAttribute("open");
+      }
+      if (briefingBackdrop) briefingBackdrop.hidden = true;
+      document.body.classList.remove("briefing-modal-open");
+      if (lastBriefingTrigger && typeof lastBriefingTrigger.focus === "function") {
+        lastBriefingTrigger.focus();
+      }
+    }
+  };
+
+  if (briefingModal) {
     modalOpeners.forEach((btn) => {
       btn.addEventListener("click", () => {
-        if (briefingStatus) briefingStatus.hidden = true;
-        briefingModal.showModal();
+        lastBriefingTrigger = btn;
+        setBriefingModal(true);
       });
     });
 
     if (modalClose) {
-      modalClose.addEventListener("click", () => briefingModal.close());
+      modalClose.addEventListener("click", () => setBriefingModal(false));
     }
 
-    briefingModal.addEventListener("click", (event) => {
-      if (event.target === briefingModal) briefingModal.close();
+    if (briefingBackdrop) {
+      briefingBackdrop.addEventListener("click", () => setBriefingModal(false));
+    }
+
+    window.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && briefingModal.open) {
+        setBriefingModal(false);
+      }
     });
   }
 
@@ -182,16 +367,36 @@
       event.preventDefault();
       const formData = new FormData(briefingForm);
       const endpoint = briefingForm.dataset.endpoint?.trim();
-      if (endpoint && String(formData.get("website") || "").trim()) return;
+      const botcheck = briefingForm.querySelector('input[name="botcheck"]');
+      if (endpoint && botcheck?.checked) return;
 
       const email = String(formData.get("email") || "").trim();
       if (!email) {
         briefingStatus.hidden = false;
+        delete briefingStatus.dataset.statusType;
         briefingStatus.textContent = "Please enter a valid work email address.";
         return;
       }
 
       if (endpoint) {
+        let captchaToken = "";
+        if (briefingCaptcha.hasWidget) {
+          captchaToken = briefingCaptcha.getToken();
+          if (!captchaToken) {
+            briefingStatus.hidden = false;
+            briefingStatus.dataset.statusType = "captcha";
+            if (briefingCaptcha.hasFailed()) {
+              briefingStatus.textContent =
+                "Verification widget could not load. Please allow hCaptcha or email hello@sparsecomputation.ai directly.";
+            } else {
+              briefingCaptcha.ensureMounted();
+              briefingStatus.textContent =
+                "Please complete the verification check before subscribing.";
+            }
+            return;
+          }
+        }
+
         const submitBtn = briefingForm.querySelector('button[type="submit"]');
         const btnLabel = submitBtn?.querySelector("span");
         const originalText = btnLabel?.textContent || "Subscribe";
@@ -205,10 +410,13 @@
               String(formData.get("from_name") || "") ||
               "Sparse Computation Website",
             subject: "[Sparse Computation] Executive Briefing Subscription",
-            botcheck: "",
+            botcheck: false,
             email,
             message: `Executive Briefing subscription request from ${email}.`,
           };
+          if (captchaToken) {
+            payload["h-captcha-response"] = captchaToken;
+          }
           const res = await fetch(endpoint, {
             method: "POST",
             headers: {
@@ -219,6 +427,7 @@
           });
           const result = await res.json().catch(() => ({}));
           briefingStatus.hidden = false;
+          delete briefingStatus.dataset.statusType;
           if (res.ok && result.success !== false) {
             briefingStatus.textContent =
               "Thank you — you are subscribed to Executive Briefings.";
@@ -234,9 +443,11 @@
           }
         } catch {
           briefingStatus.hidden = false;
+          delete briefingStatus.dataset.statusType;
           briefingStatus.textContent =
             "Unable to reach the form service right now. Please email hello@sparsecomputation.ai directly.";
         } finally {
+          if (captchaToken) briefingCaptcha.reset();
           if (submitBtn) submitBtn.disabled = false;
           if (btnLabel) btnLabel.textContent = originalText;
         }
@@ -272,13 +483,25 @@
      ------------------------------------------------------------------------ */
   const contactForm = document.querySelector("[data-contact-form]");
   const contactStatus = document.querySelector("[data-contact-status]");
+  const contactCaptcha = createCaptchaController(
+    contactForm?.querySelector("[data-hcaptcha-widget]"),
+    () => {
+      if (contactStatus && contactStatus.dataset.statusType === "captcha") {
+        contactStatus.hidden = true;
+        delete contactStatus.dataset.statusType;
+      }
+    },
+  );
 
   if (contactForm && contactStatus) {
+    contactCaptcha.ensureMounted();
+
     contactForm.addEventListener("submit", async (event) => {
       event.preventDefault();
       const data = new FormData(contactForm);
       const endpoint = contactForm.dataset.endpoint?.trim();
-      if (endpoint && String(data.get("website") || "").trim()) return;
+      const botcheck = contactForm.querySelector('input[name="botcheck"]');
+      if (endpoint && botcheck?.checked) return;
 
       const name = String(data.get("name") || "").trim();
       const email = String(data.get("email") || "").trim();
@@ -288,12 +511,31 @@
 
       if (!name || !email || !message) {
         contactStatus.hidden = false;
+        delete contactStatus.dataset.statusType;
         contactStatus.textContent =
           "Please fill in your name, work email, and a short note on what you are exploring.";
         return;
       }
 
       if (endpoint) {
+        let captchaToken = "";
+        if (contactCaptcha.hasWidget) {
+          captchaToken = contactCaptcha.getToken();
+          if (!captchaToken) {
+            contactStatus.hidden = false;
+            contactStatus.dataset.statusType = "captcha";
+            if (contactCaptcha.hasFailed()) {
+              contactStatus.textContent =
+                "Verification widget could not load. Please allow hCaptcha or reach us directly at hello@sparsecomputation.ai.";
+            } else {
+              contactCaptcha.ensureMounted();
+              contactStatus.textContent =
+                "Please complete the verification check before sending.";
+            }
+            return;
+          }
+        }
+
         const submitBtn = contactForm.querySelector('button[type="submit"]');
         const btnLabel = submitBtn?.querySelector("span");
         const originalText = btnLabel?.textContent || "Send message";
@@ -307,7 +549,7 @@
               String(data.get("from_name") || "") ||
               "Sparse Computation Website",
             subject: `[Sparse Computation] ${focus || "Transformation Inquiry"} — ${org || name}`,
-            botcheck: "",
+            botcheck: false,
             name,
             email,
             replyto: email,
@@ -315,6 +557,9 @@
             focus: focus || "General",
             message,
           };
+          if (captchaToken) {
+            payload["h-captcha-response"] = captchaToken;
+          }
           const res = await fetch(endpoint, {
             method: "POST",
             headers: {
@@ -325,6 +570,7 @@
           });
           const result = await res.json().catch(() => ({}));
           contactStatus.hidden = false;
+          delete contactStatus.dataset.statusType;
           if (res.ok && result.success !== false) {
             contactStatus.textContent =
               "Thank you — your message has been sent. A senior practitioner will respond within one business day.";
@@ -341,9 +587,11 @@
           }
         } catch {
           contactStatus.hidden = false;
+          delete contactStatus.dataset.statusType;
           contactStatus.textContent =
             "Network error while sending. Please reach us directly at hello@sparsecomputation.ai.";
         } finally {
+          if (captchaToken) contactCaptcha.reset();
           if (submitBtn) submitBtn.disabled = false;
           if (btnLabel) btnLabel.textContent = originalText;
         }
